@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TagTour | Guard Tour System{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="/static/css/main.css">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div id="loading-spinner" class="spinner-overlay hidden" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div>
+                <div class="px-4 pb-4 border-b border-border">
+                    <h1 class="text-xl font-bold tracking-tight">TagTour</h1>
+                    <p class="text-xs text-muted-foreground mt-0.5">Guard Tour System</p>
+                </div>
+                {% block sidebar %}{% endblock %}
+                <!-- Sidebar Stats -->
+                <div class="mt-4 px-3 py-2 bg-card rounded-lg mb-2">
+                    <div class="text-sm text-muted-foreground">Active Tours</div>
+                    <div class="text-lg font-bold text-cyan-400" id="active-tours-count">0</div>
+                </div>
+                <div class="px-3 py-2 bg-card rounded-lg mb-2">
+                    <div class="text-sm text-muted-foreground">Guards Online</div>
+                    <div class="text-lg font-bold text-green-400" id="guards-online-count">0</div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            {% block page_header %}
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                    <p class="page-subtitle">{% block page_subtitle %}Welcome to TagTour{% endblock %}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    {% block page_actions %}{% endblock %}
+                </div>
+            </div>
+            {% endblock %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    
+    <!-- API Wrapper -->
+    <script src="/static/js/api.js"></script>
+    
+    <script>
+        // Global Utility Functions
+        function showLoading(show) {
+            document.getElementById('loading-spinner').classList.toggle('hidden', !show);
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type}`;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // Global Error Handling
+        window.handleApiError = (err) => {
+            console.error('API Error:', err);
+            showToast(err.message || 'An unexpected error occurred', 'error');
+            showLoading(false);
+        };
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

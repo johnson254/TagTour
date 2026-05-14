@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}Admin | TagTour{% endblock %}
+
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block page_subtitle %}Manage clients, guards, routes, and assignments{% endblock %}
+
+{% block sidebar %}
+<a class="nav-item active" data-panel="clients">Clients</a>
+<a class="nav-item" data-panel="guards">Guards</a>
+<a class="nav-item" data-panel="routes">Routes</a>
+<a class="nav-item" data-panel="checkpoints">Checkpoints</a>
+<a class="nav-item" data-panel="assignments">Assignments</a>
+<a class="nav-item" data-panel="notifications">Notifications</a>
+{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6" id="admin-stats">
+    <div class="stat-card">
+        <div class="stat-icon bg-cyan-500/20 text-cyan-400">👥</div>
+        <div>
+            <div class="stat-value" id="stat-clients">0</div>
+            <div class="stat-label">Clients</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-green-500/20 text-green-400">🛡️</div>
+        <div>
+            <div class="stat-value" id="stat-guards">0</div>
+            <div class="stat-label">Guards</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-amber-500/20 text-amber-400">📋</div>
+        <div>
+            <div class="stat-value" id="stat-assignments">0</div>
+            <div class="stat-label">Active Tours</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-purple-500/20 text-purple-400">✅</div>
+        <div>
+            <div class="stat-value" id="stat-completion">0%</div>
+            <div class="stat-label">Avg Completion</div>
+        </div>
+    </div>
+</div>
+
+<!-- Clients Panel -->
+<section id="panel-clients" class="admin-panel">
+    <div class="card">
+        <h2>Add Client</h2>
+        <form id="form-client" class="mt-4">
+            <div class="form-group">
+                <label>Client Name</label>
+                <input type="text" id="client-name" required placeholder="e.g. Global Security Corp">
+            </div>
+            <button type="submit" class="btn btn-primary">Save Client</button>
+        </form>
+    </div>
+    <div class="card">
+        <h2>Client List</h2>
+        <div class="table-container mt-4">
+            <table id="table-clients">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Guards Panel -->
+<section id="panel-guards" class="admin-panel hidden">
+    <div class="card">
+        <h2>Add Guard</h2>
+        <form id="form-guard" class="mt-4">
+            <div class="form-group">
+                <label>Select Client</label>
+                <select id="guard-client-id" required></select>
+            </div>
+            <div class="form-group">
+                <label>Guard Name</label>
+                <input type="text" id="guard-name" required placeholder="e.g. John Doe">
+            </div>
+            <button type="submit" class="btn btn-primary">Save Guard</button>
+        </form>
+    </div>
+    <div class="card">
+        <h2>Guard List</h2>
+        <div class="table-container mt-4">
+            <table id="table-guards">
+                <thead>
+                    <tr>
+                        <th>Guard</th>
+                        <th>Client</th>
+                        <th>Active Tour</th>
+                        <th>Current Checkpoint</th>
+                        <th>Last Scan</th>
+                        <th>Progress</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Routes Panel -->
+<section id="panel-routes" class="admin-panel hidden">
+    <div class="card">
+        <h2>Add Route</h2>
+        <form id="form-route" class="mt-4">
+            <div class="form-group">
+                <label>Select Client</label>
+                <select id="route-client-id" required></select>
+            </div>
+            <div class="form-group">
+                <label>Route Name</label>
+                <input type="text" id="route-name" required placeholder="e.g. Perimeter A Night Patrol">
+            </div>
+            <div class="form-group">
+                <label>Route Type</label>
+                <select id="route-type" required>
+                    <option value="sequential">Sequential</option>
+                    <option value="free">Free</option>
+                    <option value="timed">Timed</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Expected Minutes Total</label>
+                <input type="number" id="route-minutes" required value="60">
+            </div>
+            <button type="submit" class="btn btn-primary">Save Route</button>
+        </form>
+    </div>
+    <div class="card">
+        <h2>Route List</h2>
+        <div class="table-container mt-4">
+            <table id="table-routes">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Exp. Minutes</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Checkpoints Panel -->
+<section id="panel-checkpoints" class="admin-panel hidden">
+    <div class="card">
+        <h2>Add Checkpoint</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div>
+                <form id="form-checkpoint">
+                    <div class="form-group">
+                        <label>Select Route</label>
+                        <select id="cp-route-id" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Checkpoint Name</label>
+                        <input type="text" id="cp-name" required placeholder="e.g. Main Entrance">
+                    </div>
+                    <div class="form-group">
+                        <label>NFC Tag ID</label>
+                        <input type="text" id="cp-nfc-tag" required placeholder="e.g. TAG-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Order Index</label>
+                        <input type="number" id="cp-order" required value="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Allowed Radius (meters)</label>
+                        <input type="number" id="cp-radius" required value="10">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="form-group">
+                            <label>Latitude</label>
+                            <input type="text" id="cp-lat" readonly required>
+                        </div>
+                        <div class="form-group">
+                            <label>Longitude</label>
+                            <input type="text" id="cp-lng" readonly required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Checkpoint</button>
+                </form>
+            </div>
+            <div>
+                <label>Pick Location on Map</label>
+                <div id="admin-map" style="height: 400px;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Assignments Panel -->
+<section id="panel-assignments" class="admin-panel hidden">
+    <!-- Tour Information Summary -->
+    <div id="assignment-summary" class="card hidden mb-4">
+        <div class="form-section-title">📊 Tour Summary</div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+                <div class="text-sm text-muted-foreground">Route</div>
+                <div class="font-medium" id="summary-route">-</div>
+            </div>
+            <div>
+                <div class="text-sm text-muted-foreground">Type</div>
+                <div class="font-medium"><span class="badge badge-info" id="summary-type">-</span></div>
+            </div>
+            <div>
+                <div class="text-sm text-muted-foreground">Checkpoints</div>
+                <div class="font-medium" id="summary-checkpoints">-</div>
+            </div>
+            <div>
+                <div class="text-sm text-muted-foreground">Est. Duration</div>
+                <div class="font-medium" id="summary-duration">-</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Create Tour Assignment</h2>
+        <form id="form-assignment" class="mt-4">
+            <div class="form-group">
+                <label>Select Client</label>
+                <select id="assign-client-id" required></select>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label>Select Guard</label>
+                    <select id="assign-guard-id" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Select Route</label>
+                    <select id="assign-route-id" required></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="assign-date" required>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label>Shift Start</label>
+                    <input type="time" id="assign-start" required>
+                </div>
+                <div class="form-group">
+                    <label>Shift End</label>
+                    <input type="time" id="assign-end" required>
+                </div>
+            </div>
+            <p class="text-secondary text-sm mt-1">If shift end is before shift start, it will be treated as next day.</p>
+            <button type="submit" class="btn btn-primary mt-4">Create Assignment</button>
+        </form>
+    </div>
+
+    <!-- Tour Timeline Preview -->
+    <div class="card mt-4 hidden" id="tour-timeline-view">
+        <h2>📅 Tour Timeline Preview</h2>
+        <div class="form-card mt-4">
+            <div class="form-section-title">🗓️ Scheduled Route</div>
+            <div class="timeline" id="tour-timeline">
+                <!-- Generated dynamically -->
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Notifications Panel -->
+<section id="panel-notifications" class="admin-panel hidden">
+    <div class="card">
+        <h2>Send Notification</h2>
+        <form id="form-notification" class="mt-4">
+            <div class="form-group">
+                <label>Select Client</label>
+                <select id="notif-client-id" required></select>
+            </div>
+            <div class="form-group">
+                <label>Select Guards</label>
+                <div id="notif-guards-list" class="card mt-2" style="max-height: 200px; overflow-y: auto;">
+                    <!-- Checkboxes will be rendered here -->
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="notif-title" required placeholder="e.g. Emergency Alert">
+            </div>
+            <div class="form-group">
+                <label>Body</label>
+                <textarea id="notif-body" required rows="3" placeholder="e.g. Please report to the main gate immediately."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Send Notification</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/notifications.js"></script>
+<script src="/static/js/admin.js"></script>
+{% endblock %}

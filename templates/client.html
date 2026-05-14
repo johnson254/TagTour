@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Client Dashboard | TagTour{% endblock %}
+{% block page_title %}Client Dashboard{% endblock %}
+{% block page_subtitle %}Performance metrics and live monitoring{% endblock %}
+
+{% block sidebar %}
+<a class="nav-item active" data-tab="performance">Performance</a>
+<a class="nav-item" data-tab="live">Live Monitoring</a>
+{% endblock %}
+
+{% block page_actions %}
+<input type="date" id="report-date" class="w-auto">
+{% endblock %}
+
+{% block content %}
+
+<!-- Performance Tab -->
+<div id="tab-performance" class="tab-content">
+    <!-- Key Metrics Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="card text-center">
+            <div class="text-3xl font-bold text-cyan-400" id="avg-score">-</div>
+            <div class="text-sm text-muted-foreground mt-1">Average Score</div>
+        </div>
+        <div class="card text-center">
+            <div class="text-3xl font-bold text-green-400" id="total-guards">0</div>
+            <div class="text-sm text-muted-foreground mt-1">Total Guards</div>
+        </div>
+        <div class="card text-center">
+            <div class="text-3xl font-bold text-amber-400" id="active-guards">0</div>
+            <div class="text-sm text-muted-foreground mt-1">Guards Active</div>
+        </div>
+        <div class="card text-center">
+            <div class="text-3xl font-bold text-purple-400" id="total-deviations">0</div>
+            <div class="text-sm text-muted-foreground mt-1">Total Deviations</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <div class="lg:col-span-2 card">
+            <h2>Leaderboard</h2>
+            <div class="table-container mt-4">
+                <table id="table-leaderboard">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Guard Name</th>
+                            <th>Assigned Route</th>
+                            <th>Score</th>
+                            <th>Completion</th>
+                            <th>On-Time</th>
+                            <th>Fidelity</th>
+                            <th>Speed</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Top Performers</h2>
+            <div class="mt-4" style="height: 300px;">
+                <canvas id="performance-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Live Tab -->
+<div id="tab-live" class="tab-content hidden">
+    <div class="card">
+        <div class="flex justify-between items-center mb-4">
+            <h2>Live Guard Tracking</h2>
+            <div id="ws-status" class="text-secondary text-sm">Connecting...</div>
+        </div>
+        <div id="ws-alert" class="toast toast-error hidden mb-4" style="position: static;">
+            Live updates disconnected. Reconnecting...
+        </div>
+        <div id="live-map" style="height: 600px;"></div>
+    </div>
+</div>
+
+<!-- Guard Report Modal -->
+<div id="report-modal" class="modal hidden">
+    <div class="modal-content">
+        <button class="close-modal">&times;</button>
+        <div class="p-6">
+            <h2 id="modal-title">Guard Report</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                <div class="card p-3 text-center">
+                    <div class="text-secondary text-sm">Completion</div>
+                    <div id="metric-completion" class="text-xl font-bold">0%</div>
+                </div>
+                <div class="card p-3 text-center">
+                    <div class="text-secondary text-sm">On-Time</div>
+                    <div id="metric-ontime" class="text-xl font-bold">0%</div>
+                </div>
+                <div class="card p-3 text-center">
+                    <div class="text-secondary text-sm">Fidelity</div>
+                    <div id="metric-fidelity" class="text-xl font-bold">0%</div>
+                </div>
+                <div class="card p-3 text-center">
+                    <div class="text-secondary text-sm">Speed</div>
+                    <div id="metric-speed" class="text-xl font-bold">0%</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <h3>Deviations</h3>
+                    <div class="table-container mt-2">
+                        <table id="table-deviations">
+                            <thead>
+                                <tr>
+                                    <th>Checkpoint</th>
+                                    <th>Reason</th>
+                                    <th>Time</th>
+                                    <th>GPS Error</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h3>Patrol Path</h3>
+                    <div id="report-map" style="height: 300px;" class="mt-2"></div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-8">
+                <button id="btn-export-csv" class="btn btn-primary">Download CSV</button>
+                <button id="btn-export-gpx" class="btn btn-primary">Download GPX</button>
+                <button id="btn-export-kml" class="btn btn-primary">Download KML</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.CLIENT_ID = {{ client_id or 'null' }};
+</script>
+<script src="/static/js/client.js"></script>
+<script src="/static/js/live-map.js"></script>
+{% endblock %}

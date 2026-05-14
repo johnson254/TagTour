@@ -1,0 +1,29 @@
+name: tag_tour
+description: "Guard Tour System mobile app"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  nfc_manager: 4.2.1
+  location: ^5.0.0
+  dio: 5.4.0
+  shared_preferences: 2.5.5
+  flutter_riverpod: 2.5.1
+  firebase_core: 2.24.2
+  firebase_messaging: 14.7.9
+  flutter_local_notifications: ^21.0.0
+  connectivity_plus: ^6.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mockito: 5.4.4
+  build_runner: 2.4.8
+
+flutter:
+  uses-material-design: true
