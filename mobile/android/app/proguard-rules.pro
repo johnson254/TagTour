@@ -8,3 +8,4 @@
 
 ## Custom rules for the project
 -keep class com.johnson254.tag_tour.** { *; }
+-dontwarn com.google.android.play.core.**
